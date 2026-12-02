@@ -3,6 +3,17 @@
 # the game, POST /move plays a move, loop ends when status is "done".
 # One move deep: captures compulsory, then most captures, then crowns,
 # then men before kings, then first in env order. Under 4 KB, stdlib only.
+#
+# Author notes:
+# - The env keeps the clock; never size moves from wall-clock time.
+# - House engines vary by sealed seed; no memorised lines.
+# - A capture is compulsory: when one exists, all legal moves capture.
+# - Squares are named a1-h8; dark squares only.
+# - move strings are concatenated square pairs, e.g. "a3c5e7".
+# - rank() returns (-jumps, not_crowns, is_king) so min() picks best.
+#
+# This file is the whole engine, at most 4,096 bytes as committed,
+# Python 3.13 standard library only.
 
 import json
 import os
