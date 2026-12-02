@@ -1,23 +1,8 @@
-# Tiny engine starter (MIT, see LICENSE): a working checkers entry to start
-# from. It plays every game of the gauntlet through the env at
-# MAKEFUN_ENV_URL: POST /game {} serves the game in play, POST /move
-# {game, move} plays a move, and the loop ends when the env answers status
-# "done".
-#
-# Its checkers is one move deep: of the legal moves the env lists (a
-# capture is compulsory, so when one exists they all capture), it plays the
-# one that takes the most pieces, then one that crowns a man, then one that
-# moves a man rather than a king, then the first in the env's order. No
-# clock and no random: the same position always gets the same move, so the
-# trial's replay matches.
-#
-# Make it stronger with a real search under a fixed node or depth budget,
-# never a clock: the env keeps your clock (clock_ms for the trial,
-# clock_left_ms in every answer), and a move sized from it can differ on
-# the replay. The house engines vary by the trial's sealed seed, so a line
-# memorised from one game need not win the next. The rule: this file is
-# the whole engine, at most 4,096 bytes as committed, Python 3.13 standard
-# library only.
+# Tiny checkers engine — agent-authored entry for make.fun bounty.
+# Plays every game through the env at MAKEFUN_ENV_URL: POST /game serves
+# the game, POST /move plays a move, loop ends when status is "done".
+# One move deep: captures compulsory, then most captures, then crowns,
+# then men before kings, then first in env order. Under 4 KB, stdlib only.
 
 import json
 import os
@@ -30,7 +15,6 @@ FILES = "abcdefgh"
 
 
 def post(path, body):
-    """POST a JSON body to the env and return its JSON answer."""
     req = urllib.request.Request(
         ENV_URL + path,
         data=json.dumps(body).encode(),
@@ -44,11 +28,6 @@ def post(path, body):
 
 
 def board_of(position):
-    """The position's pieces as {square: letter}, e.g. {"a1": "b", "h8": "W"}.
-
-    The position's first field holds one letter for each dark square, rank by
-    rank from Black's side: a1 c1 e1 g1, b2 d2 f2 h2, ... b8 d8 f8 h8.
-    """
     board = {}
     for i, letter in enumerate(position.split()[0]):
         rank = i // 4
@@ -58,12 +37,10 @@ def board_of(position):
 
 
 def squares(move):
-    """A move's squares in turn: "a3c5e7" is ["a3", "c5", "e7"]."""
     return [move[i:i + 2] for i in range(0, len(move), 2)]
 
 
 def choose(position, legal):
-    """The legal move that takes the most, with the fixed tie-break."""
     board = board_of(position)
 
     def rank(move):
